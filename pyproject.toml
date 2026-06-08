@@ -4,12 +4,32 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-step-limiter"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hard cap on agent loop iterations with per-phase budget tracking"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = []
+keywords = ["agent", "llm", "loop", "limit", "budget", "guardrail"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/MukundaKatta/agent-step-limiter"
+Repository = "https://github.com/MukundaKatta/agent-step-limiter"
+Issues = "https://github.com/MukundaKatta/agent-step-limiter/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4"]

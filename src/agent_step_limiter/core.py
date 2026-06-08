@@ -149,25 +149,36 @@ class AgentStepLimiter:
     def can_step(self, phase: str | None = None) -> bool:
         """Return ``True`` if a step is still available.
 
+        This is the non-raising counterpart to :meth:`step`: it returns
+        ``True`` only when an immediately following ``step(phase)`` call would
+        succeed. In particular, it returns ``False`` for an *unregistered*
+        phase, because :meth:`step` raises :class:`KeyError` in that case.
+        This keeps the common guard pattern safe::
+
+            if limiter.can_step(phase):
+                limiter.step(phase)   # guaranteed not to raise
+
         Does not advance any counter.
         """
         if self._count >= self._max_steps:
             return False
-        if phase is not None and phase in self._phases:
-            if self._phases[phase].is_exhausted():
+        if phase is not None:
+            ps = self._phases.get(phase)
+            if ps is None or ps.is_exhausted():
                 return False
         return True
 
     def assert_can_step(self, phase: str | None = None) -> None:
         """Raise :class:`StepLimitError` if no step is available.
 
-        Does not advance any counter.
+        Mirrors :meth:`can_step`: raises when a following ``step(phase)``
+        would not succeed. Does not advance any counter.
         """
         if not self.can_step(phase):
             if phase is not None:
                 raise StepLimitError(
                     f"No steps remaining for phase {phase!r} "
-                    f"or total limit reached"
+                    f"(phase exhausted, unregistered, or total limit reached)"
                 )
             raise StepLimitError(
                 f"Total step limit of {self._max_steps} reached"
@@ -213,6 +224,22 @@ class AgentStepLimiter:
     def phases(self) -> list[str]:
         """Return sorted list of registered phase names."""
         return sorted(self._phases)
+
+    def history(self) -> list[str | None]:
+        """Return the ordered sequence of phases charged by each step.
+
+        The list has one entry per successful :meth:`step` call, in order.
+        Each entry is the ``phase`` argument that was passed (``None`` for an
+        un-phased step). Useful for auditing or debugging an agent loop, e.g.::
+
+            limiter.step("search")
+            limiter.step()
+            limiter.history()        # ["search", None]
+
+        Returns a copy; mutating it does not affect the limiter. Cleared by
+        :meth:`reset` (but not by :meth:`reset_phase`).
+        """
+        return list(self._phase_history)
 
     # ------------------------------------------------------------------
     # Reset
